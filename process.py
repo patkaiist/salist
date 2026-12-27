@@ -1,5 +1,7 @@
-import pandas as pd
 import os
+import sys
+
+import pandas as pd
 
 PROTOKHM_SLNOS = [
     395, 84, 384, 72, 57, 373, 201, 339, 377, 111, 61, 329, 355, 152, 333, 620,
@@ -16,6 +18,12 @@ def process_concepts():
 
     if 'stage' in df.columns:
         df['stage'] = df['stage'].astype('Int64')
+
+    if 'concept_id' in df.columns:
+        duplicates = df[df['concept_id'].duplicated(keep=False)]
+        for concept_id, rows in duplicates.groupby('concept_id'):
+            slnos = ', '.join(rows['slno'].astype(str))
+            print(f"Duplicate concept_id {concept_id!r} (slno: {slnos})", file=sys.stderr)
 
     columns_to_drop = []
     for col in ['ok', 'inc', 'se-tone', 'old', 'Wolam.1', 'Lainong.1', 'Lainong.2', 'Lainong.3', 'Unnamed: 41', 'Unnamed: 42', 'Unnamed: 43', 'Unnamed: 44', 'Muishaung', 'Wolam', 'Wolam', 'Thang', 'Patsho', 'Peshu', 'Nokhu', 'Pasaung', 'Kingphu', 'mak-maky1236-khalai1', 'mak-maky1236-khalai2', 'mak-maky1236-santong1', 'mak-maky1236-santong2', 'Kuku', 'Lainong', 'Lainong', 'Lainong', 'Lainong', 'Lainong (Khamti)', 'Lainong (Lahe)', 'Lainong (Long Kyan Nok Kone)', 'Lainong (Anbaw)', 'Lainong (Hwi Thaik)', 'Lainong (Wan Ton Tha Mai)', 'Lainong (Nok Nyo Kha Shang)', 'Ponyo (Ponyo Nok Inn)', 'Ponyo (Lang Kheng)', 'Gongwan (Solo Nok Kone)', 'Khiamniungan (Pasaung)', 'Makyam (Makyam)', 'Makyam (Khale)', 'Makyam (Santhong)', 'Makyam (Kuku Nokkone)']:
